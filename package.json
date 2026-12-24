@@ -1,6 +1,6 @@
 {
   "name": "vistra",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/atkinson-hyperlegible-next": "^0.4.1",

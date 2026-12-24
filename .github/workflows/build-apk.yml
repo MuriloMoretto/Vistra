@@ -3,9 +3,9 @@ name: Build APK
 # Gera o APK do Vistra nos servidores do GitHub.
 #
 # Manual: aba Actions > "Build APK" > Run workflow, escolhendo o tipo:
-#   - desenvolvimento: "Vistra Dev". Recebe o código do computador (npx expo start) e só enxerga
+#   - desenvolvimento: recebe o código do computador (npx expo start) e só enxerga
 #     as pastas VistraTeste. Gere de novo apenas quando mudar algo nativo ou a configuração.
-#   - final: "Vistra". Funciona sozinho e enxerga a galeria toda.
+#   - final: funciona sozinho e enxerga a galeria toda.
 # O APK fica como artefato por 14 dias.
 #
 # Release: ao enviar uma tag "v*" (ex.: git tag v0.1.0 && git push origin v0.1.0), o APK final é
@@ -83,7 +83,7 @@ jobs:
           if [ "$VISTRA_BUILD" = "final" ]; then
             SRC=release/app-release.apk; APK="Vistra-v${VERSION}.apk"
           else
-            SRC=debug/app-debug.apk; APK="Vistra-Dev-v${VERSION}.apk"
+            SRC=debug/app-debug.apk; APK="Vistra-v${VERSION}-desenvolvimento.apk"
           fi
           cp "android/app/build/outputs/apk/$SRC" "$APK"
           echo "APK_FILE=$APK" >> "$GITHUB_ENV"

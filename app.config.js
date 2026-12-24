@@ -1,7 +1,8 @@
 // Estende o app.json conforme o tipo de build.
 //
-// Desenvolvimento (padrão): "Vistra Dev", com identificador próprio. Só enxerga a pasta de teste.
-// Final (VISTRA_BUILD=final, definido só no GitHub Actions): "Vistra", enxerga a galeria toda.
+// Os dois se chamam "Vistra", mas têm identificadores diferentes.
+// Desenvolvimento (padrão): só enxerga a pasta de teste.
+// Final (VISTRA_BUILD=final, definido só no GitHub Actions): enxerga a galeria toda.
 //
 // O padrão é o desenvolvimento de propósito: esquecer a variável nunca expõe as fotos reais.
 module.exports = ({ config }) => {
@@ -23,7 +24,6 @@ module.exports = ({ config }) => {
 
   return {
     ...config,
-    name: final ? config.name : 'Vistra Dev',
     scheme: final ? 'vistra' : 'vistra-dev',
     android: {
       ...config.android,
