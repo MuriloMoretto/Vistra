@@ -1,0 +1,106 @@
+name: Build APK
+
+# Gera o APK do Vistra nos servidores do GitHub.
+#
+# Manual: aba Actions > "Build APK" > Run workflow, escolhendo o tipo:
+#   - desenvolvimento: "Vistra Dev". Recebe o código do computador (npx expo start) e só enxerga
+#     as pastas VistraTeste. Gere de novo apenas quando mudar algo nativo ou a configuração.
+#   - final: "Vistra". Funciona sozinho e enxerga a galeria toda.
+# O APK fica como artefato por 14 dias.
+#
+# Release: ao enviar uma tag "v*" (ex.: git tag v0.1.0 && git push origin v0.1.0), o APK final é
+# compilado e publicado na aba Releases.
+on:
+  workflow_dispatch:
+    inputs:
+      tipo:
+        description: Tipo do APK
+        type: choice
+        options: [desenvolvimento, final]
+        default: desenvolvimento
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # Em tags não há "tipo", então o build é sempre o final.
+      VISTRA_BUILD: ${{ inputs.tipo || 'final' }}
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v6
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Cache do Gradle
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Conferir tipos
+        run: npm run typecheck
+
+      - name: Conferir o lint
+        run: npm run lint
+
+      - name: Gerar o projeto Android (prebuild)
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Aceitar licenças do Android SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Compilar o APK
+        working-directory: android
+        run: |
+          if [ "$VISTRA_BUILD" = "final" ]; then TASK=assembleRelease; else TASK=assembleDebug; fi
+          ./gradlew "$TASK" --no-daemon -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
+
+      - name: Nomear o APK pela versão do app
+        run: |
+          VERSION=$(node -p "require('./app.json').expo.version")
+          if [ "$VISTRA_BUILD" = "final" ]; then
+            SRC=release/app-release.apk; APK="Vistra-v${VERSION}.apk"
+          else
+            SRC=debug/app-debug.apk; APK="Vistra-Dev-v${VERSION}.apk"
+          fi
+          cp "android/app/build/outputs/apk/$SRC" "$APK"
+          echo "APK_FILE=$APK" >> "$GITHUB_ENV"
+          echo "### $APK gerado ($(du -h "$APK" | cut -f1))" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar o APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: vistra-apk-${{ env.VISTRA_BUILD }}
+          path: ${{ env.APK_FILE }}
+          retention-days: 14
+
+      - name: Publicar na aba Releases (somente em tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$APK_FILE" \
+            --title "Vistra ${GITHUB_REF_NAME}" \
+            --notes-file .github/release-notes.md
