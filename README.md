@@ -3,7 +3,7 @@
 <p align="center"><strong>Sua galeria limpa, organizada e só sua.</strong></p>
 
 <p align="center">
-  <img alt="Status" src="https://img.shields.io/badge/status-em%20planejamento-F59E0B" />
+  <img alt="Status" src="https://img.shields.io/badge/status-em%20desenvolvimento-F59E0B" />
   <img alt="Plataforma" src="https://img.shields.io/badge/plataforma-Android-3DDC84?logo=android&logoColor=white" />
   <img alt="Expo" src="https://img.shields.io/badge/Expo-React%20Native-000020?logo=expo&logoColor=white" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white" />
@@ -11,7 +11,7 @@
 
 O Vistra é um app Android para quem vive recebendo o aviso de **memória cheia**. Ele analisa a galeria, encontra o que parece descartável, organiza o resto por assunto e ajuda a liberar espaço **sem perder as fotos que importam**.
 
-> O projeto está em planejamento. As funcionalidades abaixo descrevem o que será construído, e o [roteiro](#roteiro) mostra em que ordem.
+> O projeto está em desenvolvimento, uma versão por vez. O [roteiro](#roteiro) mostra o que já está pronto e o que vem depois. O relato de cada versão fica em [devlog/](devlog).
 
 ## O problema
 
@@ -43,14 +43,18 @@ O Vistra usa **uma única análise para resolver as duas coisas**: o que dá par
 
 ## Roteiro
 
-| Versão | Entrega | Usa IA? |
-|---|---|---|
-| **0.1** | Ler a galeria, achar arquivos idênticos, revisar, apagar e mostrar o espaço liberado | Não |
-| **0.2** | Fotos parecidas, borradas e escuras, além de prints | Não |
-| **0.3** | Categorias automáticas com um modelo pronto | Sim |
-| **0.4** | Modelo próprio para bom dia, correntes, memes e comprovantes | Sim |
-| **1.0** | Acabamento, testes com a família e publicação do APK | Sim |
-| **Futuro** | Busca por frase | Sim |
+| Versão | Entrega | Usa IA? | Situação |
+|---|---|---|---|
+| **0.1** | Pedir acesso à galeria e mostrar quantos arquivos existem e quanto espaço ocupam | Não | Concluída |
+| **0.2** | Encontrar arquivos idênticos e revisar as cópias, sem apagar | Não | Em teste |
+| **0.3** | Apagar com confirmação e mostrar o espaço liberado | Não | |
+| **0.4** | Fotos parecidas | Não | |
+| **0.5** | Fotos borradas e escuras, além de prints | Não | |
+| **0.6** | Categorias automáticas com um modelo pronto | Sim | |
+| **0.7** | Modelo próprio para bom dia, correntes, memes e comprovantes | Sim | |
+| **0.8** | Acabamento e testes com a família | Sim | |
+| **1.0** | Publicação do APK | Sim | |
+| **Futuro** | Busca por frase | Sim | |
 
 ## Stack prevista
 
@@ -58,8 +62,9 @@ O Vistra usa **uma única análise para resolver as duas coisas**: o que dá par
 - [Expo Router](https://docs.expo.dev/router/introduction/) para navegação
 - [expo-media-library](https://docs.expo.dev/versions/latest/sdk/media-library/) para acessar fotos e vídeos
 - [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/) para guardar o resultado da análise e não repetir trabalho
+- [expo-image](https://docs.expo.dev/versions/latest/sdk/image/) para mostrar as miniaturas
 - [ML Kit](https://developers.google.com/ml-kit/vision/image-labeling) para as primeiras categorias, no próprio aparelho
-- Modelo próprio de classificação de imagens a partir da versão 0.4
+- Modelo próprio de classificação de imagens a partir da versão 0.7
 - GitHub Actions para gerar o APK
 
 ## Desafios técnicos

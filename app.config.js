@@ -17,6 +17,7 @@ module.exports = ({ config }) => {
     // O build de desenvolvimento precisa dela para receber o código do computador.
     blocked.push(
       'android.permission.INTERNET',
+      'android.permission.ACCESS_NETWORK_STATE',
       'android.permission.SYSTEM_ALERT_WINDOW',
       'android.permission.VIBRATE',
     );

@@ -1,4 +1,5 @@
-import { ActivityIndicator, Linking, ScrollView, StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AccessRequest } from '../components/AccessRequest';
 import { Button } from '../components/Button';
@@ -6,11 +7,12 @@ import { Breakdown, TotalSpace } from '../components/GalleryTotals';
 import { Header } from '../components/Header';
 import { Notice } from '../components/Notice';
 import { Text } from '../components/Text';
+import { Working } from '../components/Working';
 import { IS_TEST_MODE, TEST_FOLDER } from '../constants/build';
 import { colors, font, spacing } from '../constants/theme';
 import { useGallery } from '../hooks/useGallery';
 import type { GalleryAccess, GallerySummary } from '../types';
-import { formatCount, plural } from '../utils/format';
+import { plural } from '../utils/format';
 
 const isEmpty = (s: GallerySummary) => s.photos.count + s.videos.count === 0;
 
@@ -25,13 +27,7 @@ export default function HomeScreen() {
         {state.phase === 'noAccess' ? <AccessRequest canAskAgain={state.canAskAgain} onAsk={askAccess} /> : null}
 
         {state.phase === 'reading' ? (
-          <View style={styles.reading} accessibilityLiveRegion="polite">
-            <ActivityIndicator size="large" color={colors.primary} />
-            <Text style={styles.readingTitle}>Contando suas fotos e vídeos</Text>
-            {state.progress ? (
-              <Text>{formatCount(state.progress.done)} de {formatCount(state.progress.total)}</Text>
-            ) : null}
-          </View>
+          <Working title="Contando suas fotos e vídeos" progress={state.progress} />
         ) : null}
 
         {state.phase === 'ready' ? <Totals access={state.access} summary={state.summary} onReload={reload} /> : null}
@@ -48,6 +44,7 @@ export default function HomeScreen() {
 }
 
 function Totals({ access, summary, onReload }: { access: GalleryAccess; summary: GallerySummary; onReload: () => void }) {
+  const router = useRouter();
   return (
     <>
       {access === 'partial' ? (
@@ -75,6 +72,9 @@ function Totals({ access, summary, onReload }: { access: GalleryAccess; summary:
         </Text>
       ) : null}
 
+      {isEmpty(summary) ? null : (
+        <Button label="Procurar cópias" icon="search" onPress={() => router.push('/copias')} />
+      )}
       <Button label="Atualizar" icon="refresh" kind="secondary" onPress={onReload} />
     </>
   );
@@ -82,7 +82,5 @@ function Totals({ access, summary, onReload }: { access: GalleryAccess; summary:
 
 const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.lg },
-  reading: { alignItems: 'center', gap: 12, paddingVertical: spacing.xl },
-  readingTitle: { fontSize: 22, lineHeight: 30, fontWeight: '700', textAlign: 'center' },
   small: { fontSize: font.small, color: colors.textSoft },
 });

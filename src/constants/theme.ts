@@ -6,6 +6,8 @@ export const colors = {
   /** Coral: só como acento. Não usar em texto sobre fundo claro (contraste baixo). */
   accent: '#FF7A62',
   accentSoft: '#FFE6E0',
+  /** Texto do que está marcado para sair. */
+  leave: '#9A2E1A',
   background: '#F2F6F5',
   surface: '#FFFFFF',
   text: '#12292B',

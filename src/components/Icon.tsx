@@ -1,6 +1,6 @@
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-export type IconName = 'photo' | 'video' | 'lock' | 'alert' | 'refresh' | 'check';
+export type IconName = 'photo' | 'video' | 'lock' | 'alert' | 'refresh' | 'check' | 'search' | 'back';
 
 /** Ícones do Vistra, em grade 24x24 com traço arredondado. */
 export function Icon({ name, size = 26, color }: { name: IconName; size?: number; color: string }) {
@@ -33,6 +33,8 @@ export function Icon({ name, size = 26, color }: { name: IconName; size?: number
         </>
       )}
       {name === 'refresh' && <Path d="M20 11a8 8 0 1 0-2.3 6.7M20 5v6h-6" {...s} />}
+      {name === 'search' && <Path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20.5 20.5" {...s} />}
+      {name === 'back' && <Path d="M19 12H5M11 6l-6 6 6 6" {...s} />}
       {name === 'check' && <Path d="M5 12.5l4.5 4.5L19 7.5" {...s} />}
     </Svg>
   );

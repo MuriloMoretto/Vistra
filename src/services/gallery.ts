@@ -54,31 +54,44 @@ function readSize(id: string): number | null {
 }
 
 /**
- * Conta os arquivos e soma o espaço. A biblioteca não informa o tamanho na listagem, então ele
- * é lido arquivo por arquivo. Devolve null se for interrompida por `isCancelled`.
+ * Lê o tamanho de cada arquivo. A biblioteca não informa o tamanho na listagem, então ele é lido
+ * um por um, em lotes. Devolve null se for interrompida por `isCancelled`.
  */
+export async function readSizes(
+  items: AssetMetadata[],
+  onProgress: (progress: Progress) => void,
+  isCancelled: () => boolean,
+): Promise<Map<string, number | null> | null> {
+  const sizes = new Map<string, number | null>();
+  for (let i = 0; i < items.length; i += SIZE_BATCH) {
+    if (isCancelled()) return null;
+    for (const { id } of items.slice(i, i + SIZE_BATCH)) sizes.set(id, readSize(id));
+    onProgress({ done: Math.min(i + SIZE_BATCH, items.length), total: items.length });
+    await pause();
+  }
+  return isCancelled() ? null : sizes;
+}
+
+/** Conta os arquivos e soma o espaço. Devolve null se for interrompida por `isCancelled`. */
 export async function summarizeGallery(
   onProgress: (progress: Progress) => void,
   isCancelled: () => boolean,
 ): Promise<GallerySummary | null> {
   const items = await listMedia();
+  const sizes = await readSizes(items, onProgress, isCancelled);
+  if (!sizes) return null;
+
   const summary: GallerySummary = {
     photos: { count: 0, bytes: 0 },
     videos: { count: 0, bytes: 0 },
     unreadable: 0,
   };
-
-  for (let i = 0; i < items.length; i += SIZE_BATCH) {
-    if (isCancelled()) return null;
-    for (const item of items.slice(i, i + SIZE_BATCH)) {
-      const totals = item.mediaType === MediaType.VIDEO ? summary.videos : summary.photos;
-      const size = readSize(item.id);
-      totals.count += 1;
-      if (size === null) summary.unreadable += 1;
-      else totals.bytes += size;
-    }
-    onProgress({ done: Math.min(i + SIZE_BATCH, items.length), total: items.length });
-    await pause();
+  for (const item of items) {
+    const totals = item.mediaType === MediaType.VIDEO ? summary.videos : summary.photos;
+    const size = sizes.get(item.id);
+    totals.count += 1;
+    if (size) totals.bytes += size;
+    else summary.unreadable += 1;
   }
-  return isCancelled() ? null : summary;
+  return summary;
 }
