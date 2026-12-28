@@ -2,7 +2,7 @@
   "expo": {
     "name": "Vistra",
     "slug": "vistra",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "platforms": ["android"],
     "orientation": "portrait",
     "icon": "./assets/icon.png",

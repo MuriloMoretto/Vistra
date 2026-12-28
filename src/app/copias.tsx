@@ -1,18 +1,21 @@
 import { useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { BackHandler, FlatList, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BigNumber } from '../components/BigNumber';
 import { Button } from '../components/Button';
 import { CopyGroupCard } from '../components/CopyGroupCard';
+import { ConfirmDeletion, DeletingCopies, DeletionDone } from '../components/DeletionSteps';
 import { Header } from '../components/Header';
 import { Notice } from '../components/Notice';
 import { Text } from '../components/Text';
 import { Working } from '../components/Working';
 import { colors, font, spacing } from '../constants/theme';
 import { useCopies } from '../hooks/useCopies';
+import { useDeletion } from '../hooks/useDeletion';
 import type { CopySearchResult, Keep } from '../types';
 import { keepOf, reclaimable, type Choices } from '../utils/copies';
-import { plural, splitBytes } from '../utils/format';
+import { plural } from '../utils/format';
 
 export default function CopiesScreen() {
   const router = useRouter();
@@ -54,41 +57,63 @@ function Review({ result, onBack }: { result: CopySearchResult; onBack: () => vo
   const insets = useSafeAreaInsets();
   const [choices, setChoices] = useState<Choices>({});
   const choose = useCallback((groupId: string, keep: Keep) => setChoices((c) => ({ ...c, [groupId]: keep })), []);
+  const { state, ask, review, confirm } = useDeletion(result.groups, choices);
+  const { phase } = state;
 
-  const { count, bytes } = reclaimable(result.groups, choices);
-  const { value, unit } = splitBytes(bytes);
+  // Botão Voltar do celular: na confirmação, volta para a revisão; durante a exclusão, não faz nada.
+  useEffect(() => {
+    if (phase !== 'confirming' && phase !== 'deleting') return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (phase === 'confirming') review();
+      return true;
+    });
+    return () => sub.remove();
+  }, [phase, review]);
+
+  const { count, bytes, whatsApp } = reclaimable(result.groups, choices);
+
+  if (state.phase === 'confirming') {
+    return (
+      <ConfirmDeletion
+        count={count} bytes={bytes} whatsApp={whatsApp} problem={state.problem} onConfirm={confirm} onBack={review}
+      />
+    );
+  }
+  if (state.phase === 'deleting') return <DeletingCopies progress={state.progress} />;
+  if (state.phase === 'done') return <DeletionDone result={state.result} onFinish={onBack} />;
 
   return (
-    <FlatList
-      data={result.groups}
-      extraData={choices}
-      keyExtractor={(group) => group.id}
-      contentContainerStyle={{ paddingBottom: insets.bottom + spacing.lg }}
-      ItemSeparatorComponent={Separator}
-      renderItem={({ item }) => (
-        <View style={styles.side}>
-          <CopyGroupCard group={item} keep={keepOf(item, choices)} onKeep={(keep) => choose(item.id, keep)} />
-        </View>
-      )}
-      ListHeaderComponent={
-        <>
-          <Header onBack={onBack}>
-            <View style={styles.hero}>
-              <Text style={styles.heroLabel}>Você pode liberar</Text>
-              <Text style={styles.heroValue} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}>
-                {value} <Text style={styles.heroUnit}>{unit}</Text>
-              </Text>
-              <Text style={styles.heroLabel}>tirando {plural(count, 'cópia', 'cópias')}</Text>
-            </View>
-          </Header>
-          <View style={styles.content}>
-            <Text>Estes arquivos são idênticos. Toque na cópia que você quer manter.</Text>
-            <Warnings result={result} />
+    <View style={styles.screen}>
+      <FlatList
+        data={result.groups}
+        extraData={choices}
+        keyExtractor={(group) => group.id}
+        contentContainerStyle={{ paddingBottom: spacing.lg }}
+        ItemSeparatorComponent={Separator}
+        renderItem={({ item }) => (
+          <View style={styles.side}>
+            <CopyGroupCard group={item} keep={keepOf(item, choices)} onKeep={(keep) => choose(item.id, keep)} />
           </View>
-        </>
-      }
-      ListFooterComponent={<Text style={styles.footer}>Nada foi apagado. Nesta versão, o Vistra só mostra as cópias.</Text>}
-    />
+        )}
+        ListHeaderComponent={
+          <>
+            <Header onBack={onBack}>
+              <BigNumber before="Você pode liberar" bytes={bytes} after={`tirando ${plural(count, 'cópia', 'cópias')}`} />
+            </Header>
+            <View style={styles.content}>
+              <Text>Estes arquivos são idênticos. Toque na cópia que você quer manter.</Text>
+              <Warnings result={result} />
+            </View>
+          </>
+        }
+      />
+      {/* Sem a localização, a comparação não é exata, e o Vistra não apaga na dúvida. */}
+      {count > 0 && !result.locationHidden ? (
+        <View style={[styles.bar, { paddingBottom: insets.bottom + 12 }]}>
+          <Button label={`Apagar ${plural(count, 'cópia', 'cópias')}`} onPress={ask} />
+        </View>
+      ) : null}
+    </View>
   );
 }
 
@@ -98,7 +123,7 @@ function Warnings({ result }: { result: CopySearchResult }) {
       {result.locationHidden ? (
         <Notice
           title="Comparação incompleta"
-          text="O Android não deixou ler o local gravado nas fotos. Duas fotos que só mudam nesse dado podem aparecer como iguais."
+          text="O Android não deixou ler o local gravado nas fotos. Duas fotos que só mudam nesse dado podem aparecer como iguais. Por segurança, não dá para apagar agora."
         />
       ) : null}
       {result.unreadable > 0 ? (
@@ -113,13 +138,10 @@ function Warnings({ result }: { result: CopySearchResult }) {
 const Separator = () => <View style={{ height: spacing.md }} />;
 
 const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  bar: { paddingHorizontal: spacing.lg, paddingTop: 12, backgroundColor: colors.surface, borderTopWidth: 1, borderColor: colors.border },
   content: { padding: spacing.lg, gap: spacing.md },
   side: { paddingHorizontal: spacing.md },
   title: { fontSize: font.title, lineHeight: 33, fontWeight: '700' },
-  hero: { marginTop: spacing.md },
-  heroLabel: { color: colors.onPrimarySoft },
-  heroValue: { color: colors.onPrimary, fontSize: font.hero, lineHeight: font.hero * 1.2, fontWeight: '700' },
-  heroUnit: { color: colors.onPrimary, fontSize: 32, fontWeight: '700' },
-  footer: { padding: spacing.lg, textAlign: 'center', color: colors.textSoft },
   small: { fontSize: font.small, color: colors.textSoft },
 });

@@ -16,7 +16,7 @@ type Candidate = { item: AssetMetadata; size: number };
  * O Android apaga a localização da foto na leitura comum. Com "requireOriginal" (o mesmo que
  * MediaStore.setRequireOriginal), ele entrega o arquivo exato. A leitura é feita em blocos.
  */
-async function readHash(id: string, original: boolean): Promise<string | null> {
+export async function readHash(id: string, original: boolean): Promise<string | null> {
   try {
     return await new File(original ? `${id}?requireOriginal=1` : id).digest('SHA-256');
   } catch {

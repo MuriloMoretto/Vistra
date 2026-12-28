@@ -1,6 +1,7 @@
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import { summarizeGallery, type Progress } from '../services/gallery';
+import { galleryVersion, summarizeGallery, type Progress } from '../services/gallery';
 import { getAccess, requestAccess } from '../services/permissions';
 import type { AccessState, GalleryAccess, GallerySummary } from '../types';
 
@@ -16,6 +17,7 @@ export function useGallery() {
   const [state, setState] = useState<GalleryState>({ phase: 'starting' });
   const run = useRef(0); // leitura atual: uma leitura nova cancela a anterior
   const lastAccess = useRef<GalleryAccess | null>(null);
+  const loadedVersion = useRef(galleryVersion());
 
   const load = useCallback(async (getState: () => Promise<AccessState>, onlyIfChanged = false) => {
     let current = run.current;
@@ -26,6 +28,7 @@ export function useGallery() {
       if (current !== run.current) return;
       current = ++run.current;
       lastAccess.current = access;
+      loadedVersion.current = galleryVersion();
 
       if (access === 'none') {
         setState({ phase: 'noAccess', canAskAgain });
@@ -56,6 +59,13 @@ export function useGallery() {
       run.current += 1;
     };
   }, [load]);
+
+  // Ao voltar para esta tela, conta de novo só se o Vistra apagou alguma coisa.
+  useFocusEffect(
+    useCallback(() => {
+      if (loadedVersion.current !== galleryVersion()) load(getAccess);
+    }, [load]),
+  );
 
   return {
     state,

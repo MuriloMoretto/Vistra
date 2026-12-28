@@ -3,18 +3,27 @@ import { colors, radius, spacing, touchHeight } from '../constants/theme';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
+type Kind = 'primary' | 'secondary' | 'danger';
+
+const palette: Record<Kind, { bg: string; fg: string }> = {
+  primary: { bg: colors.primary, fg: colors.onPrimary },
+  secondary: { bg: colors.primarySoft, fg: colors.primary },
+  /** Só para a ação que apaga. */
+  danger: { bg: colors.leave, fg: colors.onPrimary },
+};
+
 /** Botão grande, na largura toda. Use um só "primary" por tela. */
 export function Button({
   label, onPress, icon, kind = 'primary',
-}: { label: string; onPress: () => void; icon?: IconName; kind?: 'primary' | 'secondary' }) {
-  const fg = kind === 'primary' ? colors.onPrimary : colors.primary;
+}: { label: string; onPress: () => void; icon?: IconName; kind?: Kind }) {
+  const { bg, fg } = palette[kind];
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: kind === 'primary' ? colors.primary : colors.primarySoft },
+        { backgroundColor: bg },
         pressed && { opacity: 0.8 },
       ]}
     >

@@ -9,6 +9,14 @@ const SIZE_BATCH = 25;
 
 export type Progress = { done: number; total: number };
 
+let version = 0;
+
+/** Muda quando o Vistra apaga algo, para as telas saberem que os totais ficaram velhos. */
+export const galleryVersion = () => version;
+export const markGalleryChanged = () => {
+  version += 1;
+};
+
 const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 async function listPages(album?: Album): Promise<AssetMetadata[]> {

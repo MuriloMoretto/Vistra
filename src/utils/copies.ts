@@ -47,14 +47,16 @@ export function keepOf(group: CopyGroup, choices: Choices): Keep {
   return choices[group.id] ?? group.suggestedId;
 }
 
-/** Quantas cópias sairiam e quanto espaço isso liberaria. */
-export function reclaimable(groups: CopyGroup[], choices: Choices): { count: number; bytes: number } {
-  const total = { count: 0, bytes: 0 };
+/** Quantas cópias sairiam, quantas delas são do WhatsApp e quanto espaço isso liberaria. */
+export function reclaimable(groups: CopyGroup[], choices: Choices) {
+  const total = { count: 0, bytes: 0, whatsApp: 0 };
   for (const group of groups) {
-    if (keepOf(group, choices) === 'all') continue;
+    const keep = keepOf(group, choices);
+    if (keep === 'all') continue;
     const leaving = group.items.length - 1;
     total.count += leaving;
     total.bytes += leaving * group.bytes;
+    total.whatsApp += group.items.filter((item) => item.isWhatsApp && item.id !== keep).length;
   }
   return total;
 }

@@ -50,3 +50,15 @@ export type CopySearchResult = {
   /** O Android escondeu a localização: fotos diferentes só nesse dado podem parecer idênticas. */
   locationHidden: boolean;
 };
+
+/** O que aconteceu na exclusão, conferido na galeria depois dela. */
+export type DeletionResult = {
+  deleted: number;
+  freedBytes: number;
+  /** Cópias que deveriam sair e continuam na galeria. */
+  notDeleted: number;
+  /** Grupos em que nada foi apagado porque algum arquivo mudou ou sumiu depois da busca. */
+  skippedGroups: number;
+  /** A pessoa recusou na confirmação do Android. */
+  refused: boolean;
+};

@@ -46,8 +46,8 @@ O Vistra usa **uma única análise para resolver as duas coisas**: o que dá par
 | Versão | Entrega | Usa IA? | Situação |
 |---|---|---|---|
 | **0.1** | Pedir acesso à galeria e mostrar quantos arquivos existem e quanto espaço ocupam | Não | Concluída |
-| **0.2** | Encontrar arquivos idênticos e revisar as cópias, sem apagar | Não | Em teste |
-| **0.3** | Apagar com confirmação e mostrar o espaço liberado | Não | |
+| **0.2** | Encontrar arquivos idênticos e revisar as cópias, sem apagar | Não | Concluída |
+| **0.3** | Apagar com confirmação e mostrar o espaço liberado | Não | Em teste |
 | **0.4** | Fotos parecidas | Não | |
 | **0.5** | Fotos borradas e escuras, além de prints | Não | |
 | **0.6** | Categorias automáticas com um modelo pronto | Sim | |
@@ -74,7 +74,7 @@ O Vistra usa **uma única análise para resolver as duas coisas**: o que dá par
 | Analisar milhares de fotos sem travar o celular | Processar em lotes, usar miniaturas e salvar o progresso |
 | Comparar arquivos grandes | Comparar primeiro o tamanho e calcular o hash só dos candidatos |
 | Reconhecer fotos parecidas, mas não idênticas | Hash perceptual, que compara a aparência da imagem |
-| Apagar com segurança | Confirmação do Android e, se possível, uso da lixeira do sistema |
+| Apagar com segurança | Conferir os arquivos de novo, pedir confirmação no app e no Android e checar o que realmente saiu |
 | Usar IA nativa com Expo | Build de desenvolvimento, já que módulos nativos extras não rodam no Expo Go |
 | Treinar o modelo com categorias brasileiras | Montar um conjunto próprio de imagens, sem usar fotos pessoais sem autorização |
 
