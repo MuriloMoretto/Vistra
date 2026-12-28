@@ -52,7 +52,12 @@ A exclusão fica em um único arquivo, `src/services/deletion.ts`. Ela não usa 
 | O Android apaga só uma parte | Ok: mostra só o que saiu e avisa do resto |
 | Permissão de localização negada | Ok: não permite apagar |
 
-**No celular:** pendente.
+**No celular (Android 16, One UI 8.5):**
+
+| Teste | Resultado |
+|---|---|
+| Aviso do Android antes de apagar | Ok |
+| Apagar as cópias de exemplo | Ok |
 
 ## Limitações conhecidas
 

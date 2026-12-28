@@ -6,7 +6,10 @@ export default function RootLayout() {
   return (
     <>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+        {/* Troca de aba pelo rodapé: sem animação de tela nova. */}
+        <Stack.Screen name="ajustes" options={{ animation: 'none' }} />
+      </Stack>
     </>
   );
 }

@@ -11,7 +11,7 @@
 
 O Vistra é um app Android para quem vive recebendo o aviso de **memória cheia**. Ele analisa a galeria, encontra o que parece descartável, organiza o resto por assunto e ajuda a liberar espaço **sem perder as fotos que importam**.
 
-> O projeto está em desenvolvimento, uma versão por vez. O [roteiro](#roteiro) mostra o que já está pronto e o que vem depois. O relato de cada versão fica em [devlog/](devlog).
+> O projeto está em desenvolvimento, uma versão por vez. O relato de cada versão fica em [devlog/](devlog).
 
 ## O problema
 
@@ -40,43 +40,6 @@ O Vistra usa **uma única análise para resolver as duas coisas**: o que dá par
 - **Na dúvida, o app não sugere apagar.** Comprovantes e documentos nunca vêm pré-selecionados.
 - **Tudo fica no celular.** A análise roda no próprio aparelho, sem conta e sem enviar fotos para a internet.
 - **Simples para qualquer idade.** Textos claros, botões grandes e nenhum alarme falso de "celular em perigo".
-
-## Roteiro
-
-| Versão | Entrega | Usa IA? | Situação |
-|---|---|---|---|
-| **0.1** | Pedir acesso à galeria e mostrar quantos arquivos existem e quanto espaço ocupam | Não | Concluída |
-| **0.2** | Encontrar arquivos idênticos e revisar as cópias, sem apagar | Não | Concluída |
-| **0.3** | Apagar com confirmação e mostrar o espaço liberado | Não | Em teste |
-| **0.4** | Fotos parecidas | Não | |
-| **0.5** | Fotos borradas e escuras, além de prints | Não | |
-| **0.6** | Categorias automáticas com um modelo pronto | Sim | |
-| **0.7** | Modelo próprio para bom dia, correntes, memes e comprovantes | Sim | |
-| **0.8** | Acabamento e testes com a família | Sim | |
-| **1.0** | Publicação do APK | Sim | |
-| **Futuro** | Busca por frase | Sim | |
-
-## Stack prevista
-
-- [Expo](https://expo.dev) + React Native + **TypeScript**
-- [Expo Router](https://docs.expo.dev/router/introduction/) para navegação
-- [expo-media-library](https://docs.expo.dev/versions/latest/sdk/media-library/) para acessar fotos e vídeos
-- [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/) para guardar o resultado da análise e não repetir trabalho
-- [expo-image](https://docs.expo.dev/versions/latest/sdk/image/) para mostrar as miniaturas
-- [ML Kit](https://developers.google.com/ml-kit/vision/image-labeling) para as primeiras categorias, no próprio aparelho
-- Modelo próprio de classificação de imagens a partir da versão 0.7
-- GitHub Actions para gerar o APK
-
-## Desafios técnicos
-
-| Desafio | Caminho inicial |
-|---|---|
-| Analisar milhares de fotos sem travar o celular | Processar em lotes, usar miniaturas e salvar o progresso |
-| Comparar arquivos grandes | Comparar primeiro o tamanho e calcular o hash só dos candidatos |
-| Reconhecer fotos parecidas, mas não idênticas | Hash perceptual, que compara a aparência da imagem |
-| Apagar com segurança | Conferir os arquivos de novo, pedir confirmação no app e no Android e checar o que realmente saiu |
-| Usar IA nativa com Expo | Build de desenvolvimento, já que módulos nativos extras não rodam no Expo Go |
-| Treinar o modelo com categorias brasileiras | Montar um conjunto próprio de imagens, sem usar fotos pessoais sem autorização |
 
 ## Autor
 

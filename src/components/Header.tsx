@@ -8,7 +8,7 @@ import { Logo } from './Logo';
 import { Text } from './Text';
 
 /** Topo da tela, com a marca ou o botão Voltar. No modo de teste, deixa claro que só a pasta de teste aparece. */
-export function Header({ children, onBack }: { children?: ReactNode; onBack?: () => void }) {
+export function Header({ children, onBack, title = 'Vistra' }: { children?: ReactNode; onBack?: () => void; title?: string }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
@@ -20,7 +20,7 @@ export function Header({ children, onBack }: { children?: ReactNode; onBack?: ()
       ) : (
         <View style={styles.brand}>
           <Logo size={34} />
-          <Text style={styles.name}>Vistra</Text>
+          <Text style={styles.name}>{title}</Text>
         </View>
       )}
       {IS_TEST_MODE ? <Text style={styles.test}>Modo de teste: só a pasta {TEST_FOLDER}</Text> : null}

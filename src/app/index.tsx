@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router';
 import { Linking, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AccessRequest } from '../components/AccessRequest';
 import { Button } from '../components/Button';
 import { Breakdown, TotalSpace } from '../components/GalleryTotals';
+import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { Notice } from '../components/Notice';
 import { Text } from '../components/Text';
@@ -17,29 +17,31 @@ import { plural } from '../utils/format';
 const isEmpty = (s: GallerySummary) => s.photos.count + s.videos.count === 0;
 
 export default function HomeScreen() {
-  const insets = useSafeAreaInsets();
   const { state, askAccess, reload } = useGallery();
 
   return (
-    <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + spacing.lg }}>
-      <Header>{state.phase === 'ready' && !isEmpty(state.summary) ? <TotalSpace summary={state.summary} /> : null}</Header>
-      <View style={styles.content}>
-        {state.phase === 'noAccess' ? <AccessRequest canAskAgain={state.canAskAgain} onAsk={askAccess} /> : null}
+    <View style={styles.screen}>
+      <ScrollView style={styles.screen} contentContainerStyle={{ paddingBottom: spacing.lg }}>
+        <Header>{state.phase === 'ready' && !isEmpty(state.summary) ? <TotalSpace summary={state.summary} /> : null}</Header>
+        <View style={styles.content}>
+          {state.phase === 'noAccess' ? <AccessRequest canAskAgain={state.canAskAgain} onAsk={askAccess} /> : null}
 
-        {state.phase === 'reading' ? (
-          <Working title="Contando suas fotos e vídeos" progress={state.progress} />
-        ) : null}
+          {state.phase === 'reading' ? (
+            <Working title="Contando suas fotos e vídeos" progress={state.progress} />
+          ) : null}
 
-        {state.phase === 'ready' ? <Totals access={state.access} summary={state.summary} onReload={reload} /> : null}
+          {state.phase === 'ready' ? <Totals access={state.access} summary={state.summary} onReload={reload} /> : null}
 
-        {state.phase === 'error' ? (
-          <>
-            <Notice title="Não foi possível ler a galeria" text={`Tente de novo. Detalhe do erro: ${state.message}`} />
-            <Button label="Tentar de novo" icon="refresh" onPress={reload} />
-          </>
-        ) : null}
-      </View>
-    </ScrollView>
+          {state.phase === 'error' ? (
+            <>
+              <Notice title="Não foi possível ler a galeria" text={`Tente de novo. Detalhe do erro: ${state.message}`} />
+              <Button label="Tentar de novo" icon="refresh" onPress={reload} />
+            </>
+          ) : null}
+        </View>
+      </ScrollView>
+      <Footer active="inicio" />
+    </View>
   );
 }
 
@@ -81,6 +83,7 @@ function Totals({ access, summary, onReload }: { access: GalleryAccess; summary:
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1 },
   content: { padding: spacing.lg, gap: spacing.lg },
   small: { fontSize: font.small, color: colors.textSoft },
 });
