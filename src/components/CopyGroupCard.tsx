@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { colors, font, radius, spacing } from '../constants/theme';
 import type { CopyGroup, CopyItem, Keep } from '../types';
@@ -7,8 +8,13 @@ import { Button } from './Button';
 import { Icon } from './Icon';
 import { Text } from './Text';
 
-/** Um grupo de cópias. Tocar em uma cópia faz ela ficar no lugar da outra. */
-export function CopyGroupCard({ group, keep, onKeep }: { group: CopyGroup; keep: Keep; onKeep: (keep: Keep) => void }) {
+/**
+ * Um grupo de cópias. Tocar em uma cópia faz ela ficar no lugar da outra. O memo evita redesenhar
+ * todos os grupos a cada toque.
+ */
+export const CopyGroupCard = memo(function CopyGroupCard({
+  group, keep, onChoose,
+}: { group: CopyGroup; keep: Keep; onChoose: (groupId: string, keep: Keep) => void }) {
   const video = group.items[0].isVideo;
   return (
     <View style={styles.card}>
@@ -18,17 +24,17 @@ export function CopyGroupCard({ group, keep, onKeep }: { group: CopyGroup; keep:
       </View>
       <View style={styles.items} accessibilityRole="radiogroup">
         {group.items.map((item) => (
-          <CopyRow key={item.id} item={item} stays={keep === 'all' || keep === item.id} onPress={() => onKeep(item.id)} />
+          <CopyRow key={item.id} item={item} stays={keep === 'all' || keep === item.id} onPress={() => onChoose(group.id, item.id)} />
         ))}
       </View>
       <Button
         kind="secondary"
         label={keep === 'all' ? 'Escolher só uma' : 'Manter todas'}
-        onPress={() => onKeep(keep === 'all' ? group.suggestedId : 'all')}
+        onPress={() => onChoose(group.id, keep === 'all' ? group.suggestedId : 'all')}
       />
     </View>
   );
-}
+});
 
 function CopyRow({ item, stays, onPress }: { item: CopyItem; stays: boolean; onPress: () => void }) {
   return (

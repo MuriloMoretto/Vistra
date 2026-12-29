@@ -43,7 +43,13 @@ Deixar o app com cara mais completa, com um lugar para as informações sobre el
 | Rodapé na revisão das cópias | Ok: não aparece |
 | Apagar cópias e voltar ao início | Ok: totais atualizados |
 
-**No celular:** pendente.
+**No celular (Android 16, One UI 8.5):**
+
+| Teste | Resultado |
+|---|---|
+| Rodapé com Início e Ajustes | Ok |
+| Tela de Ajustes e Sobre, com versão e slogan | Ok |
+| Botão do GitHub | Ok |
 
 ## Limitações conhecidas
 

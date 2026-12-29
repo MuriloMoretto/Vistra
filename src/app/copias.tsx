@@ -10,6 +10,7 @@ import { Header } from '../components/Header';
 import { Notice } from '../components/Notice';
 import { Text } from '../components/Text';
 import { Working } from '../components/Working';
+import { CAN_DELETE } from '../constants/build';
 import { colors, font, spacing } from '../constants/theme';
 import { useCopies } from '../hooks/useCopies';
 import { useDeletion } from '../hooks/useDeletion';
@@ -88,11 +89,15 @@ function Review({ result, onBack }: { result: CopySearchResult; onBack: () => vo
         data={result.groups}
         extraData={choices}
         keyExtractor={(group) => group.id}
-        contentContainerStyle={{ paddingBottom: spacing.lg }}
+        // Poucos grupos de cada vez: cada um carrega várias miniaturas.
+        initialNumToRender={3}
+        maxToRenderPerBatch={4}
+        windowSize={7}
+        contentContainerStyle={{ paddingBottom: spacing.lg + (CAN_DELETE ? 0 : insets.bottom) }}
         ItemSeparatorComponent={Separator}
         renderItem={({ item }) => (
           <View style={styles.side}>
-            <CopyGroupCard group={item} keep={keepOf(item, choices)} onKeep={(keep) => choose(item.id, keep)} />
+            <CopyGroupCard group={item} keep={keepOf(item, choices)} onChoose={choose} />
           </View>
         )}
         ListHeaderComponent={
@@ -101,14 +106,17 @@ function Review({ result, onBack }: { result: CopySearchResult; onBack: () => vo
               <BigNumber before="Você pode liberar" bytes={bytes} after={`tirando ${plural(count, 'cópia', 'cópias')}`} />
             </Header>
             <View style={styles.content}>
-              <Text>Estes arquivos são idênticos. Toque na cópia que você quer manter.</Text>
+              <Text>
+                {plural(result.groups.length, 'grupo', 'grupos')} de arquivos idênticos. Toque na cópia que você quer manter.
+              </Text>
+              {CAN_DELETE ? null : <Text style={styles.bold}>Esta versão só mostra as cópias. Nada é apagado.</Text>}
               <Warnings result={result} />
             </View>
           </>
         }
       />
       {/* Sem a localização, a comparação não é exata, e o Vistra não apaga na dúvida. */}
-      {count > 0 && !result.locationHidden ? (
+      {CAN_DELETE && count > 0 && !result.locationHidden ? (
         <View style={[styles.bar, { paddingBottom: insets.bottom + 12 }]}>
           <Button label={`Apagar ${plural(count, 'cópia', 'cópias')}`} onPress={ask} />
         </View>
@@ -123,7 +131,7 @@ function Warnings({ result }: { result: CopySearchResult }) {
       {result.locationHidden ? (
         <Notice
           title="Comparação incompleta"
-          text="O Android não deixou ler o local gravado nas fotos. Duas fotos que só mudam nesse dado podem aparecer como iguais. Por segurança, não dá para apagar agora."
+          text={`O Android não deixou ler o local gravado nas fotos. Duas fotos que só mudam nesse dado podem aparecer como iguais.${CAN_DELETE ? ' Por segurança, não dá para apagar agora.' : ''}`}
         />
       ) : null}
       {result.unreadable > 0 ? (
@@ -143,5 +151,6 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md },
   side: { paddingHorizontal: spacing.md },
   title: { fontSize: font.title, lineHeight: 33, fontWeight: '700' },
+  bold: { fontWeight: '700' },
   small: { fontSize: font.small, color: colors.textSoft },
 });

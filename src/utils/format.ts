@@ -28,6 +28,13 @@ export function plural(count: number, one: string, many: string): string {
   return `${formatCount(count)} ${count === 1 ? one : many}`;
 }
 
+/** Duração como "0,8 s", "42 s" ou "3 min 5 s". */
+export function formatDuration(ms: number): string {
+  if (ms < 10000) return `${(ms / 1000).toFixed(1).replace('.', ',')} s`;
+  const seconds = Math.round(ms / 1000);
+  return seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
+}
+
 /** Data do arquivo como "24/12/2026". */
 export function formatDate(time: number): string {
   const date = new Date(time);

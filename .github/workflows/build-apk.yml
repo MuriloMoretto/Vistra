@@ -16,8 +16,8 @@ on:
       tipo:
         description: Tipo do APK
         type: choice
-        options: [desenvolvimento, final]
-        default: desenvolvimento
+        options: [final, desenvolvimento]
+        default: final
   push:
     tags: ['v*']
 

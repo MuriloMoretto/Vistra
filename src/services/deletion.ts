@@ -1,4 +1,5 @@
 import { Asset } from 'expo-media-library';
+import { CAN_DELETE } from '../constants/build';
 import type { CopyGroup, DeletionResult } from '../types';
 import { keepOf, type Choices } from '../utils/copies';
 import { readHash } from './copies';
@@ -47,6 +48,8 @@ export async function deleteCopies(
   choices: Choices,
   onProgress: (progress: Progress) => void,
 ): Promise<DeletionResult> {
+  if (!CAN_DELETE) throw new Error('Esta versão não apaga arquivos.');
+
   const chosen = groups.filter((group) => keepOf(group, choices) !== 'all');
   // listMedia só devolve o que o app pode ver: no modo de teste, só as pastas de teste.
   const present = new Set((await listMedia()).map((item) => item.id));

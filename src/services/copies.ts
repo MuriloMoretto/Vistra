@@ -4,6 +4,7 @@ import { loadHashes, removeHashes, saveHash } from '../db/hashes';
 import type { CopyGroup, CopyItem, CopySearchResult } from '../types';
 import { describeFolder, groupRepeated, pickSuggested } from '../utils/copies';
 import { listMedia, readSizes, type Progress } from './gallery';
+import { recordSearch } from './performance';
 import { ensureMediaLocation } from './permissions';
 
 export type SearchProgress = Progress & { step: 'sizes' | 'contents' };
@@ -48,9 +49,11 @@ export async function findCopies(
   isCancelled: () => boolean,
 ): Promise<CopySearchResult | null> {
   const original = await ensureMediaLocation();
+  const start = Date.now();
   const items = await listMedia();
-  const sizes = await readSizes(items, (p) => onProgress({ step: 'sizes', ...p }), isCancelled);
-  if (!sizes) return null;
+  const read = await readSizes(items, (p) => onProgress({ step: 'sizes', ...p }), isCancelled);
+  if (!read) return null;
+  const { sizes } = read;
 
   const known: Candidate[] = [];
   let unreadable = 0;
@@ -66,6 +69,8 @@ export async function findCopies(
   const present = new Set(items.map((item) => item.id));
   await removeHashes([...stored.keys()].filter((id) => !present.has(id)));
 
+  let contentsRead = 0;
+  let bytesRead = 0;
   const hashed: (Candidate & { hash: string })[] = [];
   for (const [index, { item, size }] of candidates.entries()) {
     if (isCancelled()) return null;
@@ -77,6 +82,8 @@ export async function findCopies(
       hash = saved.hash;
     } else {
       hash = await readHash(item.id, original);
+      contentsRead += 1;
+      bytesRead += size;
       // Salva a cada arquivo: se a busca for interrompida, a próxima continua daqui.
       if (hash && original) await saveHash({ id: item.id, size, modified_at: modifiedAt, hash });
     }
@@ -99,5 +106,6 @@ export async function findCopies(
   }
   // Quem libera mais espaço vem primeiro.
   groups.sort((a, b) => b.bytes * (b.items.length - 1) - a.bytes * (a.items.length - 1));
+  recordSearch({ files: items.length, contentsRead, bytesRead, ms: Date.now() - start });
   return isCancelled() ? null : { groups, unreadable, locationHidden: !original };
 }

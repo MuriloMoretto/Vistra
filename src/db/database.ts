@@ -19,7 +19,7 @@ export function getDb(): Promise<SQLite.SQLiteDatabase> {
   return dbPromise;
 }
 
-const LATEST_VERSION = 1;
+const LATEST_VERSION = 2;
 
 async function migrate(db: SQLite.SQLiteDatabase) {
   await db.execAsync('PRAGMA journal_mode = WAL;');
@@ -35,6 +35,15 @@ async function migrate(db: SQLite.SQLiteDatabase) {
         size INTEGER NOT NULL,
         modified_at INTEGER NOT NULL,
         hash TEXT NOT NULL
+      );
+    `);
+  }
+  if (current < 2) {
+    await db.execAsync(`
+      CREATE TABLE file_sizes (
+        id TEXT PRIMARY KEY NOT NULL,
+        size INTEGER NOT NULL,
+        modified_at INTEGER NOT NULL
       );
     `);
   }

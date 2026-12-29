@@ -5,6 +5,7 @@ import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { Icon, type IconName } from '../components/Icon';
 import { Logo } from '../components/Logo';
+import { Performance } from '../components/Performance';
 import { Text } from '../components/Text';
 import { APP_VERSION, DEVELOPER, GITHUB_URL, SLOGAN } from '../constants/about';
 import { colors, font, radius, spacing } from '../constants/theme';
@@ -45,6 +46,10 @@ export default function SettingsScreen() {
           <Section title="Privacidade">
             <Line icon="lock" title="Tudo fica no celular" text="Suas fotos não são enviadas para a internet, e você não precisa criar conta." />
             <Line icon="check" title="Você sempre decide" text="Nada é apagado sem você revisar e confirmar." />
+          </Section>
+
+          <Section title="Desempenho">
+            <Performance />
           </Section>
 
           <Section title="Sobre">

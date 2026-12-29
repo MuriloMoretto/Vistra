@@ -1,11 +1,14 @@
+import { useKeepAwake } from 'expo-keep-awake';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { colors, spacing } from '../constants/theme';
 import type { Progress } from '../services/gallery';
 import { formatCount } from '../utils/format';
 import { Text } from './Text';
 
-/** Trabalho em andamento, com a contagem quando ela já é conhecida. */
+/** Trabalho em andamento, com a contagem quando ela já é conhecida. Mantém a tela acesa. */
 export function Working({ title, progress }: { title: string; progress: Progress | null }) {
+  // Com a tela apagada, o Android pausa o app e a contagem para no meio.
+  useKeepAwake();
   return (
     <View style={styles.box}>
       <ActivityIndicator size="large" color={colors.primary} />

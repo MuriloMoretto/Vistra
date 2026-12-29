@@ -20,7 +20,5 @@ export async function saveHash(entry: StoredHash): Promise<void> {
 export async function removeHashes(ids: string[]): Promise<void> {
   if (ids.length === 0) return;
   const db = await getDb();
-  await db.withTransactionAsync(async () => {
-    for (const id of ids) await db.runAsync('DELETE FROM file_hashes WHERE id = ?', id);
-  });
+  await db.runAsync('DELETE FROM file_hashes WHERE id IN (SELECT value FROM json_each(?))', JSON.stringify(ids));
 }

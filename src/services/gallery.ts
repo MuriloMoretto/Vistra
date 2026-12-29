@@ -1,11 +1,15 @@
 import { File } from 'expo-file-system';
 import { Album, AssetField, MediaType, Query, type AssetMetadata } from 'expo-media-library';
 import { IS_TEST_MODE, TEST_FOLDER } from '../constants/build';
+import { loadSizes, removeSizes, saveSizes, type StoredSize } from '../db/sizes';
 import type { GallerySummary } from '../types';
+import { recordCount } from './performance';
 
 const PAGE_SIZE = 500;
-/** Tamanhos lidos antes de devolver o controle à tela, para ela não travar. */
-const SIZE_BATCH = 25;
+/** Tempo máximo de leitura antes de devolver o controle à tela, para ela não travar. */
+const SLICE_MS = 24;
+/** De quantos em quantos arquivos os tamanhos são guardados. */
+const SAVE_EVERY = 500;
 
 export type Progress = { done: number; total: number };
 
@@ -61,23 +65,54 @@ function readSize(id: string): number | null {
   }
 }
 
+export type Sizes = { sizes: Map<string, number | null>; sizesRead: number };
+
 /**
- * Lê o tamanho de cada arquivo. A biblioteca não informa o tamanho na listagem, então ele é lido
- * um por um, em lotes. Devolve null se for interrompida por `isCancelled`.
+ * Tamanho de cada arquivo. A biblioteca não informa o tamanho na listagem, então ele é lido um por
+ * um. O que já foi lido fica guardado, e só arquivos novos ou alterados são lidos de novo.
+ * Devolve null se for interrompida por `isCancelled`.
  */
 export async function readSizes(
   items: AssetMetadata[],
   onProgress: (progress: Progress) => void,
   isCancelled: () => boolean,
-): Promise<Map<string, number | null> | null> {
+): Promise<Sizes | null> {
+  // O banco só acelera: se ele falhar, os tamanhos são lidos dos arquivos.
+  const stored = await loadSizes().catch(() => new Map<string, StoredSize>());
   const sizes = new Map<string, number | null>();
-  for (let i = 0; i < items.length; i += SIZE_BATCH) {
-    if (isCancelled()) return null;
-    for (const { id } of items.slice(i, i + SIZE_BATCH)) sizes.set(id, readSize(id));
-    onProgress({ done: Math.min(i + SIZE_BATCH, items.length), total: items.length });
+  let sizesRead = 0;
+  let unsaved: StoredSize[] = [];
+  const save = async () => {
+    const entries = unsaved;
+    unsaved = [];
+    await saveSizes(entries).catch(() => {});
+  };
+
+  let sliceStart = Date.now();
+  for (const [index, { id, modificationTime }] of items.entries()) {
+    const saved = stored.get(id);
+    if (saved && saved.modified_at === modificationTime) {
+      sizes.set(id, saved.size);
+    } else {
+      const size = readSize(id);
+      sizes.set(id, size);
+      sizesRead += 1;
+      if (size && modificationTime) unsaved.push({ id, size, modified_at: modificationTime });
+    }
+    if (Date.now() - sliceStart < SLICE_MS) continue;
+
+    onProgress({ done: index + 1, total: items.length });
+    if (unsaved.length >= SAVE_EVERY) await save();
     await pause();
+    if (isCancelled()) {
+      await save(); // a próxima leitura continua daqui
+      return null;
+    }
+    sliceStart = Date.now();
   }
-  return isCancelled() ? null : sizes;
+  await save();
+  await removeSizes([...stored.keys()].filter((id) => !sizes.has(id))).catch(() => {});
+  return isCancelled() ? null : { sizes, sizesRead };
 }
 
 /** Conta os arquivos e soma o espaço. Devolve null se for interrompida por `isCancelled`. */
@@ -85,9 +120,11 @@ export async function summarizeGallery(
   onProgress: (progress: Progress) => void,
   isCancelled: () => boolean,
 ): Promise<GallerySummary | null> {
+  const start = Date.now();
   const items = await listMedia();
-  const sizes = await readSizes(items, onProgress, isCancelled);
-  if (!sizes) return null;
+  const read = await readSizes(items, onProgress, isCancelled);
+  if (!read) return null;
+  const { sizes, sizesRead } = read;
 
   const summary: GallerySummary = {
     photos: { count: 0, bytes: 0 },
@@ -101,5 +138,6 @@ export async function summarizeGallery(
     if (size) totals.bytes += size;
     else summary.unreadable += 1;
   }
+  recordCount({ files: items.length, sizesRead, ms: Date.now() - start });
   return summary;
 }
