@@ -32,7 +32,7 @@ export default function CopiesScreen() {
       <View style={styles.content}>
         {state.phase === 'searching' ? (
           <Working
-            title={state.progress?.step === 'contents' ? 'Comparando os arquivos parecidos no tamanho' : 'Procurando cópias'}
+            title={state.progress?.step === 'contents' ? 'Conferindo as possíveis cópias' : 'Procurando cópias'}
             progress={state.progress}
           />
         ) : null}

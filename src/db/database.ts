@@ -19,7 +19,7 @@ export function getDb(): Promise<SQLite.SQLiteDatabase> {
   return dbPromise;
 }
 
-const LATEST_VERSION = 2;
+const LATEST_VERSION = 3;
 
 async function migrate(db: SQLite.SQLiteDatabase) {
   await db.execAsync('PRAGMA journal_mode = WAL;');
@@ -44,6 +44,18 @@ async function migrate(db: SQLite.SQLiteDatabase) {
         id TEXT PRIMARY KEY NOT NULL,
         size INTEGER NOT NULL,
         modified_at INTEGER NOT NULL
+      );
+    `);
+  }
+  if (current < 3) {
+    // Os tamanhos passaram a vir direto do índice do Android, sem precisar ser guardados.
+    await db.execAsync(`
+      DROP TABLE file_sizes;
+      CREATE TABLE file_heads (
+        id TEXT PRIMARY KEY NOT NULL,
+        size INTEGER NOT NULL,
+        modified_at INTEGER NOT NULL,
+        hash TEXT NOT NULL
       );
     `);
   }

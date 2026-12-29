@@ -27,7 +27,7 @@ export default function HomeScreen() {
           {state.phase === 'noAccess' ? <AccessRequest canAskAgain={state.canAskAgain} onAsk={askAccess} /> : null}
 
           {state.phase === 'reading' ? (
-            <Working title="Contando suas fotos e vídeos" progress={state.progress} />
+            <Working title="Contando suas fotos e vídeos" progress={null} />
           ) : null}
 
           {state.phase === 'ready' ? <Totals access={state.access} summary={state.summary} onReload={reload} /> : null}

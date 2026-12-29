@@ -34,6 +34,24 @@ O Vistra usa **uma única análise para resolver as duas coisas**: o que dá par
 **Encontrar**
 - Busca por categoria e, no futuro, por frase, como "carro vermelho na estrada".
 
+## Vale a leitura: como a primeira busca ficou mais rápida
+
+A primeira busca é a que mais pesa, porque o app ainda não conhece nada da galeria. Também é a que decide se a pessoa continua usando o Vistra ou desiste de esperar.
+
+Na v0.5, testada em um celular com **7.683 fotos e vídeos**, essa primeira vez levou **cerca de 3 minutos**. A v0.5.1 mudou o caminho para chegar ao mesmo resultado:
+
+| Etapa | Antes (v0.5) | Depois (v0.5.1) |
+|---|---|---|
+| **Saber o tamanho dos arquivos** | Abria um por um | Pega todos de uma vez, no índice que o Android já mantém |
+| **Procurar cópias** | Lia por inteiro todos os arquivos de mesmo tamanho | Lê só o começo deles e descarta os que já são diferentes |
+| **Confirmar as cópias** | Pela leitura do arquivo inteiro | Pela leitura do arquivo inteiro, mas só de quem passou pela peneira |
+
+É como procurar dois livros iguais em uma estante: primeiro você separa os que têm o mesmo número de páginas, depois compara a primeira página e só lê até o fim os que continuam iguais.
+
+**A segurança é a mesma.** O começo do arquivo serve só para descartar. Duas fotos nunca são tratadas como cópias sem que o arquivo inteiro seja comparado.
+
+Os detalhes estão no [relato da v0.5.1](devlog/v0.5/relato-v0.5.1.md).
+
 ## Princípios
 
 - **Você sempre decide.** Nada é apagado sem revisão e confirmação.

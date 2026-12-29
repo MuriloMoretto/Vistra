@@ -43,7 +43,15 @@ Instalar o Vistra como um app normal, sem servidor e sem QR code, e descobrir co
 | Botão de apagar no APK completo | Ok: não aparece |
 | Exclusão no modo de teste | Ok: continua disponível |
 
-**No celular:** pendente.
+**No celular (Android 16, One UI 8.5), com a galeria real:**
+
+| Teste | Resultado |
+|---|---|
+| APK completo, sem servidor | Ok |
+| Ler a galeria toda | Ok: 7.683 arquivos |
+| Encontrar cópias | Ok: 29 cópias, 58 arquivos envolvidos |
+| Atualizar depois da primeira contagem | Ok: quase imediato |
+| Tempo da primeira vez | Cerca de 3 minutos. Funciona, mas é muito para quem abre o app pela primeira vez. Tratado na [v0.5.1](relato-v0.5.1.md) |
 
 ## Limitações conhecidas
 

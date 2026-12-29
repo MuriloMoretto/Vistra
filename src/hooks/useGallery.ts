@@ -1,14 +1,14 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import { galleryVersion, summarizeGallery, type Progress } from '../services/gallery';
+import { galleryVersion, summarizeGallery } from '../services/gallery';
 import { getAccess, requestAccess } from '../services/permissions';
 import type { AccessState, GalleryAccess, GallerySummary } from '../types';
 
 export type GalleryState =
   | { phase: 'starting' }
   | { phase: 'noAccess'; canAskAgain: boolean }
-  | { phase: 'reading'; progress: Progress | null }
+  | { phase: 'reading' }
   | { phase: 'ready'; access: GalleryAccess; summary: GallerySummary }
   | { phase: 'error'; message: string };
 
@@ -34,11 +34,9 @@ export function useGallery() {
         setState({ phase: 'noAccess', canAskAgain });
         return;
       }
-      setState({ phase: 'reading', progress: null });
+      setState({ phase: 'reading' });
       const isCancelled = () => current !== run.current;
-      const summary = await summarizeGallery((progress) => {
-        if (!isCancelled()) setState({ phase: 'reading', progress });
-      }, isCancelled);
+      const summary = await summarizeGallery(isCancelled);
       if (summary) setState({ phase: 'ready', access, summary });
     } catch (e) {
       if (current !== run.current) return;

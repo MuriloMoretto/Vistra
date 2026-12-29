@@ -1,15 +1,13 @@
+import VistraMedia from '../../modules/vistra-media';
 import { File } from 'expo-file-system';
 import { Album, AssetField, MediaType, Query, type AssetMetadata } from 'expo-media-library';
 import { IS_TEST_MODE, TEST_FOLDER } from '../constants/build';
-import { loadSizes, removeSizes, saveSizes, type StoredSize } from '../db/sizes';
 import type { GallerySummary } from '../types';
 import { recordCount } from './performance';
 
 const PAGE_SIZE = 500;
 /** Tempo máximo de leitura antes de devolver o controle à tela, para ela não travar. */
 const SLICE_MS = 24;
-/** De quantos em quantos arquivos os tamanhos são guardados. */
-const SAVE_EVERY = 500;
 
 export type Progress = { done: number; total: number };
 
@@ -65,66 +63,38 @@ function readSize(id: string): number | null {
   }
 }
 
-export type Sizes = { sizes: Map<string, number | null>; sizesRead: number };
-
 /**
- * Tamanho de cada arquivo. A biblioteca não informa o tamanho na listagem, então ele é lido um por
- * um. O que já foi lido fica guardado, e só arquivos novos ou alterados são lidos de novo.
- * Devolve null se for interrompida por `isCancelled`.
+ * Tamanho de cada arquivo, ou null se não puder ser lido. Vem todo de uma vez do índice do Android.
+ * Só os poucos que o índice não souber são lidos um por um. Devolve null se for interrompida.
  */
 export async function readSizes(
   items: AssetMetadata[],
-  onProgress: (progress: Progress) => void,
   isCancelled: () => boolean,
-): Promise<Sizes | null> {
-  // O banco só acelera: se ele falhar, os tamanhos são lidos dos arquivos.
-  const stored = await loadSizes().catch(() => new Map<string, StoredSize>());
+): Promise<Map<string, number | null> | null> {
+  const flat = await VistraMedia.getSizes();
+  const indexed = new Map<number, number>();
+  for (let i = 0; i < flat.length; i += 2) indexed.set(flat[i], flat[i + 1]);
+
   const sizes = new Map<string, number | null>();
-  let sizesRead = 0;
-  let unsaved: StoredSize[] = [];
-  const save = async () => {
-    const entries = unsaved;
-    unsaved = [];
-    await saveSizes(entries).catch(() => {});
-  };
-
   let sliceStart = Date.now();
-  for (const [index, { id, modificationTime }] of items.entries()) {
-    const saved = stored.get(id);
-    if (saved && saved.modified_at === modificationTime) {
-      sizes.set(id, saved.size);
-    } else {
-      const size = readSize(id);
-      sizes.set(id, size);
-      sizesRead += 1;
-      if (size && modificationTime) unsaved.push({ id, size, modified_at: modificationTime });
-    }
+  for (const { id } of items) {
+    // O endereço termina com o número do arquivo no índice: content://media/.../media/123
+    const number = Number(id.slice(id.lastIndexOf('/') + 1));
+    sizes.set(id, indexed.get(number) || readSize(id));
     if (Date.now() - sliceStart < SLICE_MS) continue;
-
-    onProgress({ done: index + 1, total: items.length });
-    if (unsaved.length >= SAVE_EVERY) await save();
     await pause();
-    if (isCancelled()) {
-      await save(); // a próxima leitura continua daqui
-      return null;
-    }
+    if (isCancelled()) return null;
     sliceStart = Date.now();
   }
-  await save();
-  await removeSizes([...stored.keys()].filter((id) => !sizes.has(id))).catch(() => {});
-  return isCancelled() ? null : { sizes, sizesRead };
+  return isCancelled() ? null : sizes;
 }
 
 /** Conta os arquivos e soma o espaço. Devolve null se for interrompida por `isCancelled`. */
-export async function summarizeGallery(
-  onProgress: (progress: Progress) => void,
-  isCancelled: () => boolean,
-): Promise<GallerySummary | null> {
+export async function summarizeGallery(isCancelled: () => boolean): Promise<GallerySummary | null> {
   const start = Date.now();
   const items = await listMedia();
-  const read = await readSizes(items, onProgress, isCancelled);
-  if (!read) return null;
-  const { sizes, sizesRead } = read;
+  const sizes = await readSizes(items, isCancelled);
+  if (!sizes) return null;
 
   const summary: GallerySummary = {
     photos: { count: 0, bytes: 0 },
@@ -138,6 +108,6 @@ export async function summarizeGallery(
     if (size) totals.bytes += size;
     else summary.unreadable += 1;
   }
-  recordCount({ files: items.length, sizesRead, ms: Date.now() - start });
+  recordCount({ files: items.length, ms: Date.now() - start });
   return summary;
 }
