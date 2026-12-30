@@ -37,7 +37,9 @@ export function ConfirmDeletion({
         <Text style={styles.bold}>Não dá para desfazer. As cópias não vão para a lixeira.</Text>
         {whatsApp > 0 ? (
           <Text style={styles.warn}>
-            {whatsApp === 1
+            {count === 1
+              ? 'Ela é do WhatsApp e pode não abrir mais na conversa.'
+              : whatsApp === 1
               ? '1 delas é do WhatsApp e pode não abrir mais na conversa.'
               : `${formatCount(whatsApp)} delas são do WhatsApp e podem não abrir mais nas conversas.`}
           </Text>
@@ -61,7 +63,15 @@ export function DeletingCopies({ progress }: { progress: Progress | null }) {
   );
 }
 
-export function DeletionDone({ result, onFinish }: { result: DeletionResult; onFinish: () => void }) {
+export function DeletionDone({
+  result, remaining, onContinue, onFinish,
+}: {
+  result: DeletionResult;
+  /** Grupos que ainda estão na revisão. */
+  remaining: number;
+  onContinue: () => void;
+  onFinish: () => void;
+}) {
   const insets = useSafeAreaInsets();
   const { deleted, freedBytes, notDeleted, skippedGroups } = result;
   return (
@@ -86,7 +96,13 @@ export function DeletionDone({ result, onFinish }: { result: DeletionResult; onF
             text="O Android não apagou tudo. Procure as cópias de novo para tentar outra vez."
           />
         ) : null}
-        <Button label="Voltar ao início" onPress={onFinish} />
+        {remaining > 0 ? (
+          <>
+            <Text>Ainda {remaining === 1 ? 'falta' : 'faltam'} {plural(remaining, 'grupo', 'grupos')} para revisar.</Text>
+            <Button label="Continuar revisando" onPress={onContinue} />
+          </>
+        ) : null}
+        <Button kind={remaining > 0 ? 'secondary' : 'primary'} label="Voltar ao início" onPress={onFinish} />
       </View>
     </ScrollView>
   );

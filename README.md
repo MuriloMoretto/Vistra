@@ -48,6 +48,8 @@ Na v0.5, testada em um celular com **7.683 fotos e vídeos**, essa primeira vez 
 
 É como procurar dois livros iguais em uma estante: primeiro você separa os que têm o mesmo número de páginas, depois compara a primeira página e só lê até o fim os que continuam iguais.
 
+**O resultado:** no mesmo celular, a contagem de 7.694 arquivos passou a levar **2 segundos**, e a busca encontrou as mesmas 29 cópias.
+
 **A segurança é a mesma.** O começo do arquivo serve só para descartar. Duas fotos nunca são tratadas como cópias sem que o arquivo inteiro seja comparado.
 
 Os detalhes estão no [relato da v0.5.1](devlog/v0.5/relato-v0.5.1.md).

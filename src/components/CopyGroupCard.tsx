@@ -13,8 +13,15 @@ import { Text } from './Text';
  * todos os grupos a cada toque.
  */
 export const CopyGroupCard = memo(function CopyGroupCard({
-  group, keep, onChoose,
-}: { group: CopyGroup; keep: Keep; onChoose: (groupId: string, keep: Keep) => void }) {
+  group, keep, onChoose, onDelete,
+}: {
+  group: CopyGroup;
+  keep: Keep;
+  onChoose: (groupId: string, keep: Keep) => void;
+  /** Ausente quando não é seguro apagar. */
+  onDelete?: (group: CopyGroup) => void;
+}) {
+  const leaving = group.items.length - 1;
   const video = group.items[0].isVideo;
   return (
     <View style={styles.card}>
@@ -32,6 +39,13 @@ export const CopyGroupCard = memo(function CopyGroupCard({
         label={keep === 'all' ? 'Escolher só uma' : 'Manter todas'}
         onPress={() => onChoose(group.id, keep === 'all' ? group.suggestedId : 'all')}
       />
+      {onDelete && keep !== 'all' ? (
+        <Button
+          kind="dangerSoft"
+          label={leaving === 1 ? 'Apagar só esta cópia' : `Apagar só estas ${leaving} cópias`}
+          onPress={() => onDelete(group)}
+        />
+      ) : null}
     </View>
   );
 });

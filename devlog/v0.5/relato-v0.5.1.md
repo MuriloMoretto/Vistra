@@ -40,7 +40,13 @@ Reduzir o tempo da primeira contagem e da primeira busca. Na v0.5, uma galeria c
 | Segunda busca | Ok: nenhum arquivo lido de novo |
 | Atualizar o banco da v0.5 | Ok: o que já foi lido por inteiro é aproveitado |
 
-**No celular:** pendente. É lá que o ganho de tempo será medido.
+**No celular (Android 16, One UI 8.5), com a galeria real:**
+
+| Teste | Resultado |
+|---|---|
+| Gerar e instalar o APK com o módulo nativo | Ok |
+| Contar a galeria | Ok: 7.694 arquivos em 2 segundos |
+| Encontrar cópias | Ok: as mesmas 29 da v0.5 |
 
 ## O que ficou para a v0.5.2
 
